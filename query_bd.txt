@@ -1,0 +1,45 @@
+CREATE TABLE usuarios (
+  id SERIAL PRIMARY KEY,
+  nombre VARCHAR(100) NOT NULL,
+  email VARCHAR(150) UNIQUE NOT NULL,
+  password VARCHAR(255) NOT NULL,
+  rol VARCHAR(50) DEFAULT 'cliente',
+  creado_en TIMESTAMP DEFAULT NOW()
+);
+
+
+CREATE TABLE clientes (
+  id SERIAL PRIMARY KEY,
+  nombre VARCHAR(100) NOT NULL,
+  email VARCHAR(150) UNIQUE NOT NULL,
+  telefono VARCHAR(20) NOT NULL,
+  direccion TEXT,
+  fecha_registro TIMESTAMP DEFAULT NOW()
+);
+
+CREATE TABLE prestamos (
+    id SERIAL PRIMARY KEY,
+    cliente_id INT NOT NULL,
+    monto DECIMAL(12,2) NOT NULL,
+    interes DECIMAL(5,2) NOT NULL, -- porcentaje de interés (ej: 20%)
+    cuotas INT NOT NULL, -- número total de cuotas
+    frecuencia VARCHAR(20) NOT NULL, -- diaria, semanal, quincenal, mensual
+    fecha_inicio DATE NOT NULL DEFAULT CURRENT_DATE,
+    fecha_fin DATE, -- se puede calcular en base a cuotas + frecuencia
+    estado VARCHAR(20) DEFAULT 'activo', -- activo, cancelado, mora
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+);
+
+
+CREATE TABLE pagos (
+  id SERIAL PRIMARY KEY,
+  id_prestamo INT NOT NULL REFERENCES prestamos(id) ON DELETE CASCADE,
+  monto_pagado DECIMAL(10,2) NOT NULL,
+  fecha_pago TIMESTAMP DEFAULT NOW(),
+  metodo_pago VARCHAR(50) DEFAULT 'efectivo',
+  observaciones TEXT
+);
+
+ALTER TABLE prestamos
+ADD COLUMN estado VARCHAR(20) DEFAULT 'pendiente';
